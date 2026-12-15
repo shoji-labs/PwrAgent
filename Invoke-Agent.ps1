@@ -23,6 +23,8 @@ param(
     [switch]$ListProfiles,
     # Host the agent in Happier, so the session can be continued from the Happier app.
     [switch]$Happier,
+    # Split the window and open a terminal in the agent's Pwsh session, which the agent listens to.
+    [switch]$AttachTerminal,
     # Full path of the agent executable to launch instead of the one found on PATH.
     [string]$Executable,
     [Parameter(ValueFromRemainingArguments)]
@@ -34,6 +36,7 @@ param(
 . (Join-Path $PSScriptRoot 'ClaudeProfiles.ps1')
 . (Join-Path $PSScriptRoot 'Get-AgentCoreDirective.ps1')
 . (Join-Path $PSScriptRoot 'Sync-ClaudeSkills.ps1')
+. (Join-Path $PSScriptRoot 'Start-AttachedTerminal.ps1')
 
 if (-not $Agent) { throw 'Name the agent with -Agent, or call it by its alias (codex, copilot, ...).' }
 $definition = Get-AgentDefinition -Name $Agent
@@ -63,6 +66,23 @@ $null = Sync-ClaudeSkills -SkillsRoot (Join-Path $HOME ($definition.Skills -repl
 
 $command = $path
 $commandArgs = @($definition.DenyShellArgs) + @($AgentArgs)
+
+# -AttachTerminal: the Pwsh MCP server the agent starts takes this id from its environment, or from
+# the request file when the agent filters what its servers inherit, and the terminal opened below
+# waits for the session that carries it. The opening prompt makes the agent listen to it.
+$attachRequest = $null
+if ($AttachTerminal) {
+    $attachId = [guid]::NewGuid().ToString('n')
+    $envDelta['PWRAGENT_ATTACH_ID'] = $attachId
+    $requests = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'PwrAgent' 'attach'
+    $null = New-Item -ItemType Directory $requests -Force
+    $attachRequest = Join-Path $requests "$PID.id"
+    Set-Content -LiteralPath $attachRequest -Value $attachId -NoNewline
+    $listenPrompt = 'Call the Listen tool of the Pwsh MCP server now, before writing anything. A terminal is attached to your pwsh session, and the user types to you there: Listen waits for a message. Answer each message with the Reply tool of the same server (its number, your answer), do the work it asks for, then call Listen again. Keep doing this until the user tells you there to stop.'
+    $promptArgs = if ($definition.PromptOption) { @($definition.PromptOption, $listenPrompt) } else { @($listenPrompt) }
+    $commandArgs = $commandArgs + $promptArgs
+    Start-AttachedTerminal -AttachId $attachId
+}
 if ($Happier) {
     if (-not $definition.Happier) { throw "Happier cannot host $($definition.Name)." }
     $command = Get-HappierExecutable
@@ -81,4 +101,5 @@ try {
     & $command @commandArgs
 } finally {
     foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
+    if ($attachRequest) { Remove-Item -LiteralPath $attachRequest -Force -ErrorAction Ignore }
 }

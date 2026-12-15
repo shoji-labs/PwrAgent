@@ -46,6 +46,25 @@
 .EXAMPLE
     Register-PwshSessionMcp   # registers it as 'Pwsh' at user scope
 #>
+function Receive-AttachRequest {
+    # An agent that hands its MCP servers a filtered environment (Codex does) drops
+    # PWRAGENT_ATTACH_ID, so Invoke-Agent also leaves the id in a file named for the pid of the
+    # shell that launched the agent. That shell is an ancestor of this server; its file is claimed.
+    $requests = Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'PwrAgent' 'attach'
+    if (-not (Test-Path -LiteralPath $requests)) { return }
+    $ancestor = (Get-Process -Id $PID).Parent
+    # 8 levels: the agent, its shims and the launching shell are a few processes up at most.
+    for ($level = 0; $level -lt 8 -and $ancestor; $level++) {
+        $request = Join-Path $requests "$($ancestor.Id).id"
+        if (Test-Path -LiteralPath $request) {
+            $attachId = (Get-Content -LiteralPath $request -Raw).Trim()
+            Remove-Item -LiteralPath $request -Force
+            return $attachId
+        }
+        $ancestor = $ancestor.Parent
+    }
+}
+
 function Start-PwshSessionMcpServer {
     [CmdletBinding()]
     param(
@@ -124,6 +143,7 @@ function Start-PwshSessionMcpServer {
         # the environment, or a claude started from this session would pass the same id on.
         $script:AttachId = $env:PWRAGENT_ATTACH_ID
         [Environment]::SetEnvironmentVariable('PWRAGENT_ATTACH_ID', $null)
+        if (-not $script:AttachId) { $script:AttachId = Receive-AttachRequest }
         $script:TerminalInbox     = [System.Collections.Concurrent.ConcurrentQueue[object]]::new()
         $script:AttachedTerminals = [System.Collections.Concurrent.ConcurrentDictionary[guid, object]]::new()
         # Each message a terminal sends is numbered, and waits here for Send-TerminalMessage -ReplyTo.
