@@ -11,7 +11,7 @@
 RootModule = 'PwrAgent.psm1'
 
 # Version number of this module.
-ModuleVersion = '0.1.0' # x-release-please-version
+ModuleVersion = '0.2.0' # x-release-please-version
 
 # Supported PSEditions
 # CompatiblePSEditions = @()
