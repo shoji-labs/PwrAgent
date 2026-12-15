@@ -33,6 +33,10 @@ function Sync-ClaudeSkills {
     .PARAMETER HomeDir
     Platform-appropriate user home directory. Defaults to the UserProfile folder.
 
+    .PARAMETER SkillsRoot
+    The skills directory an agent reads. Defaults to Claude Code's, ~/.claude/skills;
+    Invoke-Agent passes each other agent's own (~/.agents/skills, ~/.qwen/skills).
+
     .PARAMETER Force
     Replace an existing junction/symlink even when it points somewhere else.
     Real directories are still never removed.
@@ -50,11 +54,12 @@ function Sync-ClaudeSkills {
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [string]$HomeDir = [System.Environment]::GetFolderPath('UserProfile'),
+        [string]$SkillsRoot,
         [switch]$Force,
         [switch]$Quiet
     )
 
-    $skillsRoot = Join-Path $HomeDir '.claude' 'skills'
+    $skillsRoot = if ($SkillsRoot) { $SkillsRoot } else { Join-Path $HomeDir '.claude' 'skills' }
     if (-not (Test-Path -LiteralPath $skillsRoot)) {
         Write-Verbose "Creating skills root: $skillsRoot"
         if ($PSCmdlet.ShouldProcess($skillsRoot, 'Create skills directory')) {

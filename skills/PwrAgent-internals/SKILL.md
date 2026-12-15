@@ -38,11 +38,11 @@ If migration fails because the target already holds conflicting files, re-run
 with `claude -ForceMemoryRedirect` to overwrite. An existing junction pointing
 somewhere else is reported and left alone rather than silently repointed.
 
-## Directives - only `CLAUDE-core.md` files are injected
+## Directives - only `AGENT-core.md` files are injected
 
-`--append-system-prompt` carries PwrAgent's `CLAUDE-core.md`, then the
-`CLAUDE-core.md` at the root of each `PSModulePath` **parent** repo, and nothing
-else. `Get-ClaudeCoreDirective` lists them; the SubagentStart hook hands the
+`--append-system-prompt` carries PwrAgent's `AGENT-core.md`, then the
+`AGENT-core.md` at the root of each `PSModulePath` **parent** repo, and nothing
+else. `Get-AgentCoreDirective` lists them; the SubagentStart hook hands the
 same set to subagents. The per-repo file is what gives a tree other than
 PwrAgent's an always-on slot: the work tree cannot put a rule in PwrAgent's
 file, which is personal and public. Module, repo

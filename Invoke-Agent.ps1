@@ -3,8 +3,8 @@
     Launches a console coding agent with the PowerShell session, directives and profiles
     PwrAgent gives Claude Code.
 .DESCRIPTION
-    The alias it is called by picks the agent: codex, copilot, qwen, opencode, agy and grok all
-    point here (claude has its own launcher, Invoke-Claude). Called as Invoke-Agent, -Agent names it.
+    The alias it is called by picks the agent: codex, copilot, qwen, opencode, agy and grok each
+    reach it through a launcher that passes -Agent (claude has its own, Invoke-Claude).
     Arguments the launcher does not know are passed to the agent unchanged.
 .EXAMPLE
     codex
@@ -32,12 +32,10 @@ param(
 . (Join-Path $PSScriptRoot 'AgentCatalog.ps1')
 . (Join-Path $PSScriptRoot 'AgentSetup.ps1')
 . (Join-Path $PSScriptRoot 'ClaudeProfiles.ps1')
-. (Join-Path $PSScriptRoot 'Get-ClaudeCoreDirective.ps1')
+. (Join-Path $PSScriptRoot 'Get-AgentCoreDirective.ps1')
+. (Join-Path $PSScriptRoot 'Sync-ClaudeSkills.ps1')
 
-if (-not $Agent) {
-    $Agent = [IO.Path]::GetFileNameWithoutExtension($MyInvocation.InvocationName)
-    if ($Agent -in 'Invoke-Agent', '') { throw 'Name the agent with -Agent, or call it by its alias (codex, copilot, ...).' }
-}
+if (-not $Agent) { throw 'Name the agent with -Agent, or call it by its alias (codex, copilot, ...).' }
 $definition = Get-AgentDefinition -Name $Agent
 
 if ($ListProfiles) { return Show-ClaudeProfile -Agent $Agent }
@@ -56,11 +54,15 @@ if ($AgentProfile) {
 $path = if ($Executable) { $Executable } else { Get-AgentExecutable -Name $definition.Executable }
 if (-not $path) { throw "$($definition.Name) is not installed. Run: Install-Agent -Name $Agent" }
 
+# The Pwsh MCP session is the agent's only shell: registered here, the built-in one taken away
+# below, and AGENT-core.md tells it so.
 Register-AgentMcp -Agent $definition
+Set-AgentShellDenial -Agent $definition
 Set-AgentDirective -Agent $definition
+$null = Sync-ClaudeSkills -SkillsRoot (Join-Path $HOME ($definition.Skills -replace '/', [IO.Path]::DirectorySeparatorChar)) -Quiet
 
 $command = $path
-$commandArgs = @($AgentArgs)
+$commandArgs = @($definition.DenyShellArgs) + @($AgentArgs)
 if ($Happier) {
     if (-not $definition.Happier) { throw "Happier cannot host $($definition.Name)." }
     $command = Get-HappierExecutable

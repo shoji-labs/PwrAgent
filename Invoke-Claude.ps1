@@ -61,7 +61,7 @@ begin {
   . (Join-Path $PSScriptRoot 'Start-OllamaContainer.ps1')
   . (Join-Path $PSScriptRoot 'ClaudeProfiles.ps1')
   . (Join-Path $PSScriptRoot 'Start-AttachedTerminal.ps1')
-. (Join-Path $PSScriptRoot 'Get-ClaudeCoreDirective.ps1')
+. (Join-Path $PSScriptRoot 'Get-AgentCoreDirective.ps1')
 
   # Listing is a query, not a launch: answer it before any setup work runs.
   # 'return' here leaves begin{} only, so end{} checks the same flag.
@@ -249,15 +249,15 @@ end {
       } else { $p }
   }
 
-  # Only slim core directives are resident: PwrAgent's CLAUDE-core.md and the
-  # CLAUDE-core.md of each directives tree (Get-ClaudeCoreDirective). Every
+  # Only slim core directives are resident: PwrAgent's AGENT-core.md and the
+  # AGENT-core.md of each directives tree (Get-AgentCoreDirective). Every
   # other directive lives in a skill (linked by Sync-ClaudeSkills), which costs
   # only its description until loaded. Module and personal CLAUDE.md files are
   # not injected: Claude Code already loads the CLAUDE.md of the repo it runs
   # in, and injecting every module's file into every session made the resident
   # cost grow with PSModulePath (VTree's alone is ~72k tokens).
   $systemPromptParts = [System.Collections.Generic.List[string]]::new()
-  foreach ($coreMd in (Get-ClaudeCoreDirective)) {
+  foreach ($coreMd in (Get-AgentCoreDirective)) {
       Write-Verbose "Injecting core directives: $(Format-DirectivePath $coreMd)"
       $systemPromptParts.Add((Get-Content -LiteralPath $coreMd -Raw))
   }
