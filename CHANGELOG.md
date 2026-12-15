@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](../../compare/v0.5.0...v0.6.0) (2026-12-15)
+
+
+### Features
+
+* run every Pwsh session tool without asking, in every agent ([#7](../../issues/7)) ([6ecb18a](../../commit/6ecb18a769f55f092270d50bda91cc009f9790fe))
+
 ## [0.5.0](../../compare/v0.4.0...v0.5.0) (2026-12-15)
 
 
