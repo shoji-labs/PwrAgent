@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/shoji-labs/PwrAgent/compare/v0.4.0...v0.5.0) (2026-12-15)
+
+
+### Features
+
+* attach a terminal to any agent, not only Claude Code ([#5](https://github.com/shoji-labs/PwrAgent/issues/5)) ([5e2d78b](https://github.com/shoji-labs/PwrAgent/commit/5e2d78b246a7307eed2c6d7c98567a79fe4b793e))
+
 ## [0.4.0](../../compare/v0.3.0...v0.4.0) (2026-12-15)
 
 
