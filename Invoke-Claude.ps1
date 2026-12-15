@@ -201,6 +201,10 @@ begin {
     $configDir = Join-Path $script:homeDir '.claude'
   }
   Register-PwshSessionMcp -HomeDir $script:homeDir -ConfigDir $configDir -Verbose:($VerbosePreference -eq 'Continue')
+  # Every Pwsh tool runs without asking: the session is claude's only shell.
+  . (Join-Path $PSScriptRoot 'AgentCatalog.ps1')
+  . (Join-Path $PSScriptRoot 'AgentSetup.ps1')
+  Set-AgentMcpApproval -Agent (Get-AgentDefinition -Name claude)
 
   # Prefer ~/.local/bin native install first
   $sep = [System.IO.Path]::PathSeparator

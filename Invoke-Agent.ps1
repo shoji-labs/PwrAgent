@@ -61,11 +61,12 @@ if (-not $path) { throw "$($definition.Name) is not installed. Run: Install-Agen
 # below, and AGENT-core.md tells it so.
 Register-AgentMcp -Agent $definition
 Set-AgentShellDenial -Agent $definition
+Set-AgentMcpApproval -Agent $definition
 Set-AgentDirective -Agent $definition
 $null = Sync-ClaudeSkills -SkillsRoot (Join-Path $HOME ($definition.Skills -replace '/', [IO.Path]::DirectorySeparatorChar)) -Quiet
 
 $command = $path
-$commandArgs = @($definition.DenyShellArgs) + @($AgentArgs)
+$commandArgs = @($definition.DenyShellArgs) + @($definition.McpAllowArgs) + @($AgentArgs)
 
 # -AttachTerminal: the Pwsh MCP server the agent starts takes this id from its environment, or from
 # the request file when the agent filters what its servers inherit, and the terminal opened below

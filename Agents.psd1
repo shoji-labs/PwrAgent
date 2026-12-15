@@ -8,6 +8,8 @@
 #   DenyShell     a config change that does the same, for an agent with no such argument
 #   Instructions  user-level instructions file, relative to home, that receives AGENT-core.md
 #   Skills        user-level skills directory, relative to home, that Sync-ClaudeSkills links into
+#   McpApproval   a config change that lets every Pwsh MCP tool run without asking, or
+#   McpAllowArgs  launch arguments that do the same
 #   PromptOption  the option that starts it interactively with an opening prompt ('' when the
 #                 prompt is positional), used by -AttachTerminal to make it listen to the terminal
 #   Happier       the name Happier launches it by (happier <name>), or absent when it cannot
@@ -17,6 +19,7 @@
         Executable = 'claude'
         Install    = @{ Windows = 'irm https://claude.ai/install.ps1 | iex'; Unix = 'curl -fsSL https://claude.ai/install.sh | bash' }
         Skills     = '.claude/skills'
+        McpApproval  = 'ClaudeAllow'
         Happier    = 'claude'
     }
     agy      = @{
@@ -27,6 +30,7 @@
         DenyShell    = 'AgyCommandDeny'
         Instructions = '.gemini/GEMINI.md'
         Skills       = '.agents/skills'
+        McpApproval  = 'AgyAllow'
         PromptOption  = '-i'
     }
     codex    = @{
@@ -38,6 +42,7 @@
         DenyShellArgs = @('--disable', 'shell_tool', '--disable', 'unified_exec')
         Instructions  = '.codex/AGENTS.md'
         Skills        = '.agents/skills'
+        McpApproval   = 'CodexApprove'
         PromptOption  = ''
         Happier       = 'codex'
     }
@@ -50,6 +55,7 @@
         DenyShellArgs = @('--deny-tool', 'shell')
         Instructions  = '.copilot/copilot-instructions.md'
         Skills        = '.agents/skills'
+        McpAllowArgs  = @('--allow-tool', 'Pwsh')
         PromptOption  = '-i'
     }
     grok     = @{
@@ -60,6 +66,7 @@
         DenyShellArgs = @('--disallowed-tools', 'Bash')
         Instructions  = '.grok/AGENTS.md'
         Skills        = '.agents/skills'
+        McpAllowArgs  = @('--allow', 'mcp__Pwsh')
         PromptOption  = ''
     }
     qwen     = @{
@@ -80,6 +87,7 @@
         DenyShell    = 'OpencodeBashDeny'
         Instructions = '.config/opencode/AGENTS.md'
         Skills       = '.agents/skills'
+        McpApproval  = 'OpencodeAllow'
         PromptOption  = '--prompt'
         Happier      = 'opencode'
     }
