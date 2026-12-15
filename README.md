@@ -4,6 +4,32 @@ PowerShell-optimized launcher for [Claude Code](https://claude.ai/code).
 
 PwrAgent makes Claude Code feel native to PowerShell users: it enables the PowerShell tool automatically, keeps a persistent `pwsh` session available as an MCP server, and links the skills every installed PowerShell module ships, so Claude knows your commands, conventions, and gotchas while paying only for the ones a task needs.
 
+
+## Agents
+
+The alias picks the agent. Each launch registers the `Pwsh` MCP server in that agent's own config,
+takes its built-in shell away, links the skills where it reads them, and writes `AGENT-core.md`
+into its user-level instructions file.
+
+| Alias | Agent | Shell denied by | Skills read from | Instructions |
+|---|---|---|---|---|
+| `claude` | Claude Code | `Deny-BuiltinShell` hook | `~/.claude/skills` | `--append-system-prompt` |
+| `codex` | Codex CLI | `--disable shell_tool --disable unified_exec` | `~/.agents/skills` | `~/.codex/AGENTS.md` |
+| `copilot` | GitHub Copilot CLI | `--deny-tool shell` | `~/.agents/skills` | `~/.copilot/copilot-instructions.md` |
+| `agy` | Antigravity CLI | `command(*)` deny rule | `~/.agents/skills` | `~/.gemini/GEMINI.md` |
+| `grok` | Grok Build | `--disallowed-tools Bash` | `~/.agents/skills` | `~/.grok/AGENTS.md` |
+| `qwen` | Qwen Code | `--exclude-tools run_shell_command` | `~/.qwen/skills` | `~/.qwen/QWEN.md` |
+| `opencode` | opencode | `permission.bash = deny` | `~/.agents/skills` | `~/.config/opencode/AGENTS.md` |
+
+- `Get-Agent` lists them and where each is installed; `Install-Agent` installs the missing ones
+  with each vendor's installer, and `Install-Agent -Companions` adds Happier and tmux.
+- `-Happier` (or `"happier": true` in a profile) hosts the agent in [Happier](https://github.com/happier-dev),
+  so the session can be continued from a phone: `claude -Happier`, `codex -Happier`, `opencode -Happier`.
+- Profiles live in an `agent-profiles` (or the older `claude-profiles`) directory beside any
+  `Modules` directory on `PSModulePath`. A profile's `"agent"` field names the agent it is for;
+  without one it is a Claude Code profile. `codex -P <name>` applies one; `-ListProfiles` lists them.
+- `-AttachTerminal` opens the attached terminal as a tmux window when the shell runs inside tmux.
+
 ## Installation
 
 ```powershell
@@ -24,7 +50,7 @@ claude
 On every invocation, `Invoke-Claude`:
 
 - **Enables the PowerShell tool.** Sets `CLAUDE_CODE_USE_POWERSHELL_TOOL=1` so Claude uses `pwsh` instead of bash — with native cmdlet names, here-strings, and `$env:` syntax.
-- **Injects only the core directives.** PwrAgent's slim `CLAUDE-core.md`, plus a `CLAUDE-core.md` at the root of each directives repo, is the only directive text appended to every request. See [Directives are skills](#directives-are-skills).
+- **Injects only the core directives.** PwrAgent's slim `AGENT-core.md`, plus a `AGENT-core.md` at the root of each directives repo, is the only directive text appended to every request. See [Directives are skills](#directives-are-skills).
 - **Links skills.** Finds every `skills/<name>/SKILL.md` owned by a module, a repo or your personal directives tree and links it into `~/.claude/skills`, so Claude Code loads it on demand. See [Skills](#skills).
 - **Redirects Claude's memory store (optional).** When `$env:CLAUDE_MEMORY_DIR` is set, `~/.claude/projects` is migrated to that path and replaced with a junction/symlink. Useful for keeping work and personal memory stores separate on the same machine.
 - **Checks for updates.** Warns if the module is behind the feed.
@@ -33,7 +59,7 @@ On every invocation, `Invoke-Claude`:
 
 Injected directives sit in every request whether they are relevant or not, and the cost grows with every module on `$env:PSModulePath`. So PwrAgent does **not** inject module, repo or personal `CLAUDE.md` files. A module teaches Claude through skills instead. A `CLAUDE.md` still works the normal Claude Code way: it is loaded when you run Claude inside that module's tree.
 
-The exception is a rule needed on nearly every request. PwrAgent's own live in its `CLAUDE-core.md`. A directives repo adds its own by putting a `CLAUDE-core.md` at its root, beside its `Modules` directory: every `$env:PSModulePath` parent is checked for one, the same way skills and profiles are found. That lets a work tree and a personal tree each carry always-on rules without sharing a file. Keep it short, because every line is paid for in every request and by every subagent.
+The exception is a rule needed on nearly every request. PwrAgent's own live in its `AGENT-core.md`. A directives repo adds its own by putting a `AGENT-core.md` at its root, beside its `Modules` directory: every `$env:PSModulePath` parent is checked for one, the same way skills and profiles are found. That lets a work tree and a personal tree each carry always-on rules without sharing a file. Keep it short, because every line is paid for in every request and by every subagent.
 
 ## Skills
 

@@ -4,14 +4,18 @@ Export-ModuleMember -Alias Invoke-Claude
 set-alias claude $PSScriptRoot\Invoke-Claude.ps1 -scope global
 Export-ModuleMember -Alias claude
 
-# Every other agent in Agents.psd1 is launched by Invoke-Agent, which reads the alias it was
-# called by to know which agent that is.
+# Every other agent in Agents.psd1 gets an alias (codex) pointing at a launcher function
+# (Invoke-Codex) that names its agent to Invoke-Agent. The name is bound into the function,
+# not read from the invocation: a call through '&' reports '&' as its invocation name.
 . "$PSScriptRoot\AgentCatalog.ps1"
+$agentLauncher = Join-Path $PSScriptRoot 'Invoke-Agent.ps1'
 $agentAliases = @(Get-AgentDefinition | Where-Object Key -ne 'claude' | ForEach-Object Key)
 foreach ($agentAlias in $agentAliases) {
-    Set-Alias -Name $agentAlias -Value "$PSScriptRoot\Invoke-Agent.ps1" -Scope Global
+    $launcherName = 'Invoke-' + (Get-Culture).TextInfo.ToTitleCase($agentAlias)
+    Set-Item -Path "function:global:$launcherName" -Value ([scriptblock]::Create("& '$agentLauncher' -Agent $agentAlias @args"))
+    Set-Alias -Name $agentAlias -Value $launcherName -Scope Global
 }
-Set-Alias -Name Invoke-Agent -Value "$PSScriptRoot\Invoke-Agent.ps1" -Scope Global
+Set-Alias -Name Invoke-Agent -Value $agentLauncher -Scope Global
 Export-ModuleMember -Alias ($agentAliases + 'Invoke-Agent')
 Export-ModuleMember -Function Get-Agent, Install-Agent
 Register-ArgumentCompleter -CommandName ($agentAliases + 'Invoke-Agent', 'Invoke-Agent.ps1') -ParameterName 'AgentProfile' -ScriptBlock {

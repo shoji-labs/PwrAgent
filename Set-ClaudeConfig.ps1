@@ -156,7 +156,7 @@ function Set-ClaudeConfig {
     }
 
     # SubagentStart: a subagent does not inherit --append-system-prompt, so this
-    # hook hands it CLAUDE-core.md as context when it starts. Always on: it runs
+    # hook hands it AGENT-core.md as context when it starts. Always on: it runs
     # once per subagent, not per tool call, so the per-call cost noted above does
     # not apply. Entries that are not ours are kept.
     $subagentScript = Join-Path $PSScriptRoot 'hooks' 'Add-PwshDirectiveToSubagent.ps1'

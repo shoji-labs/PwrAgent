@@ -1,7 +1,8 @@
 <#
-    Gives a non-Claude agent what Claude Code gets from Invoke-Claude: the Pwsh MCP server,
-    registered in that agent's own config, and the core directives, written into its
-    user-level instructions file inside a block PwrAgent owns and rewrites.
+    Gives a non-Claude agent what Claude Code gets from Invoke-Claude: the Pwsh MCP server
+    registered in its own config, its built-in shell taken away, the skills linked where it
+    reads them, and AGENT-core.md written into its user-level instructions file inside a
+    block PwrAgent owns and rewrites.
 #>
 
 function Get-PwshMcpArgument {
@@ -32,18 +33,19 @@ function Register-AgentMcp {
     param([Parameter(Mandatory)][pscustomobject]$Agent, [string]$ServerName = 'Pwsh')
 
     $serverArgs = Get-PwshMcpArgument
+    $serverScript = $serverArgs[-1]
+    $agentPath = Get-AgentExecutable -Name $Agent.Executable
     switch ($Agent.Mcp) {
-        'CodexToml' {
-            $path = Join-Path $HOME '.codex' 'config.toml'
-            $text = if (Test-Path -LiteralPath $path) { Get-Content -LiteralPath $path -Raw } else { '' }
-            # TOML literal strings ('...') take a Windows path without escaping.
-            $quoted = ($serverArgs | ForEach-Object { "'$_'" }) -join ', '
-            $table = "[mcp_servers.$ServerName]`ncommand = 'pwsh'`nargs = [$quoted]`n"
-            if ($text.Contains($table)) { Write-Verbose "Codex already has the $ServerName server."; return }
-            $text = [regex]::Replace($text, "(?ms)^\[mcp_servers\.$ServerName\]\r?\n.*?(?=^\[|\z)", '')
-            if ($PSCmdlet.ShouldProcess($path, "Register MCP server '$ServerName'")) {
-                $null = New-Item -ItemType Directory (Split-Path $path) -Force
-                Set-Content -LiteralPath $path -Value ($text.TrimEnd() + "`n`n" + $table).TrimStart() -Encoding utf8NoBOM -NoNewline
+        { $_ -in 'CodexCli', 'GrokCli', 'AgyCli' } {
+            # These keep their own config format; their 'mcp add' writes it. 'mcp list' shows the
+            # command line, so an entry already naming this module's server script is current.
+            $listed = (& $agentPath mcp list 2>&1) -join "`n"
+            if ($listed.Contains($serverScript)) { Write-Verbose "$($Agent.Name) already has the $ServerName server."; return }
+            if (-not $PSCmdlet.ShouldProcess($Agent.Name, "Register MCP server '$ServerName'")) { return }
+            if ($listed -match "(?m)^\s*$ServerName\b") { & $agentPath mcp remove $ServerName *> $null }
+            $output = & $agentPath mcp add $ServerName -- pwsh @serverArgs 2>&1
+            if (-not ((& $agentPath mcp list 2>&1) -join "`n").Contains($serverScript)) {
+                Write-Warning "$($Agent.Name): could not register the $ServerName MCP server: $($output -join ' ')"
             }
         }
         'QwenJson' {
@@ -68,6 +70,36 @@ function Register-AgentMcp {
     }
 }
 
+function Set-AgentShellDenial {
+    <#
+    .SYNOPSIS
+        Takes the built-in shell away from an agent whose only way to do that is its config.
+    #>
+    [CmdletBinding(SupportsShouldProcess)]
+    param([Parameter(Mandatory)][pscustomobject]$Agent)
+
+    switch ($Agent.DenyShell) {
+        'OpencodeBashDeny' {
+            $path = Join-Path $HOME '.config' 'opencode' 'opencode.json'
+            if ($PSCmdlet.ShouldProcess($path, 'Deny the bash tool')) {
+                $null = Update-JsonConfig -Path $path -Change { param($c) if (-not $c.permission) { $c.permission = @{} }; $c.permission['bash'] = 'deny' }
+            }
+        }
+        'AgyCommandDeny' {
+            # command(*) matches every command run_command would start.
+            $path = Join-Path $HOME '.gemini' 'antigravity-cli' 'settings.json'
+            if ($PSCmdlet.ShouldProcess($path, 'Deny every terminal command')) {
+                $null = Update-JsonConfig -Path $path -Change {
+                    param($c)
+                    if (-not $c.permissions) { $c.permissions = @{} }
+                    $deny = @($c.permissions.deny | Where-Object { $_ })
+                    if ($deny -notcontains 'command(*)') { $c.permissions['deny'] = $deny + 'command(*)' }
+                }
+            }
+        }
+    }
+}
+
 function Set-AgentDirective {
     <#
     .SYNOPSIS
@@ -82,7 +114,7 @@ function Set-AgentDirective {
     $path = Join-Path $HOME ($Agent.Instructions -replace '/', [IO.Path]::DirectorySeparatorChar)
     $begin = '<!-- PwrAgent directives: begin (rewritten on every launch) -->'
     $end = '<!-- PwrAgent directives: end -->'
-    $directives = (Get-ClaudeCoreDirective | ForEach-Object { (Get-Content -LiteralPath $_ -Raw).Trim() }) -join "`n`n"
+    $directives = (Get-AgentCoreDirective | ForEach-Object { (Get-Content -LiteralPath $_ -Raw).Trim() }) -join "`n`n"
     $block = "$begin`n$directives`n$end"
 
     $text = if (Test-Path -LiteralPath $path) { Get-Content -LiteralPath $path -Raw } else { '' }

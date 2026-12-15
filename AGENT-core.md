@@ -3,9 +3,10 @@
 Resident in every request; detail lives in the named skill - load it when the
 task touches the topic.
 
-- **Shell.** Every command runs through `mcp__Pwsh__Exec`, the one persistent
-  pwsh session (from a REPL session: `await tools.mcp__Pwsh__Exec({code})`).
-  Bash and the built-in PowerShell tool are denied; never work around that, and
+- **Shell.** Every command runs through the `Exec` tool of the `Pwsh` MCP
+  server (`mcp__Pwsh__Exec` in Claude Code; from a REPL session:
+  `await tools.mcp__Pwsh__Exec({code})`), the one persistent pwsh session.
+  Bash, cmd and every built-in shell tool are denied; never work around that, and
   never switch tools because output was truncated or the session hung - slice
   the parked variable (`${PwrOut1} | Select-Object -First 40`). Only the main
   session calls `mcp__Pwsh__Reset`; a subagent that finds the session stuck

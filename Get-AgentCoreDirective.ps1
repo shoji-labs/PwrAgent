@@ -1,6 +1,6 @@
 <#
     The always-on directive files, in injection order: PwrAgent's own
-    CLAUDE-core.md, then a CLAUDE-core.md at the root of each PSModulePath
+    AGENT-core.md, then an AGENT-core.md at the root of each PSModulePath
     *parent* repo. That is the discovery rule skills and profiles use, so a
     directives tree other than PwrAgent's (a work tree beside a personal one)
     gets an always-on slot with nothing hardcoded.
@@ -8,12 +8,12 @@
     Only this one file name at a repo root is read. A CLAUDE.md is never
     returned, at any level: see the system prompt comment in Invoke-Claude.ps1.
 #>
-function Get-ClaudeCoreDirective {
+function Get-AgentCoreDirective {
     [CmdletBinding()]
     [OutputType([string])]
     param()
 
-    $coreFileName = 'CLAUDE-core.md'
+    $coreFileName = 'AGENT-core.md'
 
     $directiveRoots = [System.Collections.Generic.List[string]]::new()
     $directiveRoots.Add($PSScriptRoot)
