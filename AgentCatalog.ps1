@@ -111,11 +111,15 @@ function Install-Agent {
             }
         }
         [pscustomobject]@{ Alias = 'happier'; Result = if (Get-HappierExecutable) { 'installed' } else { 'missing' }; Path = Get-HappierExecutable }
-        if (-not (Get-Command tmux -CommandType Application -ErrorAction Ignore) -and -not $IsWindows) {
-            $tmuxInstall = if ($IsMacOS) { 'brew install tmux' } else { 'sudo apt-get install -y tmux' }
-            if ($PSCmdlet.ShouldProcess('tmux', $tmuxInstall)) { & bash -c $tmuxInstall 2>&1 | Write-Verbose }
+        # On Windows tmux is wmux, through the tmux alias of the PwrTmux module.
+        if (-not (Get-Command tmux -ErrorAction Ignore)) {
+            $tmuxInstall = if ($IsWindows) { 'Install-PSResource PwrTmux -TrustRepository' } elseif ($IsMacOS) { 'brew install tmux' } else { 'sudo apt-get install -y tmux' }
+            if ($PSCmdlet.ShouldProcess('tmux', $tmuxInstall)) {
+                if ($IsWindows) { Install-PSResource PwrTmux -TrustRepository } else { & bash -c $tmuxInstall 2>&1 | Write-Verbose }
+            }
         }
-        [pscustomobject]@{ Alias = 'tmux'; Result = if (Get-Command tmux -CommandType Application -ErrorAction Ignore) { 'installed' } else { 'missing: install a tmux for this platform' }; Path = (Get-Command tmux -CommandType Application -ErrorAction Ignore | Select-Object -First 1).Source }
+        $tmux = Get-Command tmux -ErrorAction Ignore | Select-Object -First 1
+        [pscustomobject]@{ Alias = 'tmux'; Result = if ($tmux) { 'installed' } else { 'missing' }; Path = if ($tmux.CommandType -eq 'Alias') { "alias of $($tmux.Definition)" } else { $tmux.Source } }
     }
 }
 
@@ -123,9 +127,4 @@ function Get-HappierExecutable {
     [CmdletBinding()]
     param()
     Get-AgentExecutable -Name 'happier'
-}
-
-function Get-TmuxExecutable {
-    # Attached terminals open as tmux windows. On Windows any tmux-compatible tmux.exe on PATH serves.
-    (Get-Command tmux -CommandType Application -ErrorAction Ignore | Select-Object -First 1).Source
 }

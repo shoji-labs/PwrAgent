@@ -36,6 +36,14 @@ function Get-WindowsTerminalCommand {
     Write-Verbose "No wt.exe found for the terminal at $installDirectory."
 }
 
+function Get-TmuxCommand {
+    # tmux, or on Windows the tmux alias PwrTmux defines for wmux. An alias is followed to what it
+    # runs, so the caller can tell a program from a PowerShell wrapper.
+    $command = Get-Command tmux -ErrorAction Ignore | Select-Object -First 1
+    if ($command.CommandType -eq 'Alias') { $command = $command.ResolvedCommand }
+    $command
+}
+
 function Start-TerminalProgram {
     # Starts a terminal program with its arguments passed whole: Start-Process -ArgumentList would
     # re-split the one that holds the command.
@@ -52,11 +60,13 @@ function Start-AttachedTerminal {
     .SYNOPSIS
         Opens a second terminal that enters the Pwsh MCP session of the claude being started.
     .DESCRIPTION
-        In the terminal this shell runs in, where that can be told:
-        - inside tmux, on any system: a new window of the same tmux session;
-        - Windows: a new tab of the same Windows Terminal window, else a new console window;
-        - macOS: a new tab of iTerm when this shell runs in it, else a new Terminal window;
-        - Linux: a new window of $env:TERMINAL, else of the first terminal emulator found.
+        Splits the window this shell runs in down the middle, the new pane on the right, where the
+        terminal can split:
+        - inside tmux, on any system (on Windows, wmux through PwrTmux's tmux alias);
+        - Windows Terminal;
+        - iTerm.
+        Elsewhere it opens a new window: a console window on Windows, a Terminal window on macOS,
+        and on Linux a window of $env:TERMINAL, else of the first terminal emulator found.
         When none is found it says which command to run in a terminal by hand.
     #>
     [CmdletBinding()]
@@ -68,21 +78,23 @@ function Start-AttachedTerminal {
     $command = "Enter-ClaudePwshSession -AttachId $AttachId -ExitOnLeave"
     $shellLine = "pwsh -NoExit -Command $command"
 
-    # Any tmux on PATH: tmux itself, or on Windows a tmux-compatible tmux.exe.
-    $multiplexer = Get-Command tmux -CommandType Application -ErrorAction Ignore | Select-Object -First 1
+    # -h puts the new pane beside the current one; -l 50% makes it half of it.
+    $multiplexer = Get-TmuxCommand
     if ($env:TMUX -and $multiplexer) {
-        Write-Verbose "Opening a window with $($multiplexer.Source)."
-        Start-TerminalProgram -FilePath $multiplexer.Source -ArgumentList 'new-window', $shellLine
+        $splitArgs = @('split-window', '-h', '-l', '50%') + ($shellLine -split ' ')
+        Write-Verbose "Splitting the tmux window with $($multiplexer.Name)."
+        if ($multiplexer.CommandType -eq 'Application') { Start-TerminalProgram -FilePath $multiplexer.Source -ArgumentList $splitArgs }
+        else { & $multiplexer @splitArgs }
         return
     }
 
     if ($IsWindows) {
         $windowsTerminal = Get-WindowsTerminalCommand
         if ($windowsTerminal) {
-            Write-Verbose "Opening a tab with $windowsTerminal."
-            # '-w 0' is the window the command is run from. wt takes what follows new-tab as the
-            # command line, one word per argument.
-            Start-Process -FilePath $windowsTerminal -ArgumentList (@('-w', '0', 'new-tab') + ($shellLine -split ' '))
+            Write-Verbose "Splitting the Windows Terminal pane with $windowsTerminal."
+            # '-w 0' is the window the command is run from; -V splits it side by side, --size 0.5 in
+            # half. wt takes what follows as the command line, one word per argument.
+            Start-Process -FilePath $windowsTerminal -ArgumentList (@('-w', '0', 'split-pane', '-V', '--size', '0.5') + ($shellLine -split ' '))
             return
         }
         Write-Verbose 'Opening a new console window.'
@@ -92,8 +104,8 @@ function Start-AttachedTerminal {
 
     if ($IsMacOS) {
         if ($env:TERM_PROGRAM -eq 'iTerm.app') {
-            Write-Verbose 'Opening an iTerm tab.'
-            Start-TerminalProgram -FilePath 'osascript' -ArgumentList '-e', "tell application `"iTerm`" to tell current window to create tab with default profile command `"$shellLine`""
+            Write-Verbose 'Splitting the iTerm session.'
+            Start-TerminalProgram -FilePath 'osascript' -ArgumentList '-e', "tell application `"iTerm`" to tell current session of current window to split vertically with default profile command `"$shellLine`""
             return
         }
         Write-Verbose 'Opening a Terminal window.'
