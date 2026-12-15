@@ -8,6 +8,8 @@
 #   DenyShell     a config change that does the same, for an agent with no such argument
 #   Instructions  user-level instructions file, relative to home, that receives AGENT-core.md
 #   Skills        user-level skills directory, relative to home, that Sync-ClaudeSkills links into
+#   PromptOption  the option that starts it interactively with an opening prompt ('' when the
+#                 prompt is positional), used by -AttachTerminal to make it listen to the terminal
 #   Happier       the name Happier launches it by (happier <name>), or absent when it cannot
 @{
     claude   = @{
@@ -25,6 +27,7 @@
         DenyShell    = 'AgyCommandDeny'
         Instructions = '.gemini/GEMINI.md'
         Skills       = '.agents/skills'
+        PromptOption  = '-i'
     }
     codex    = @{
         Name          = 'Codex CLI'
@@ -35,6 +38,7 @@
         DenyShellArgs = @('--disable', 'shell_tool', '--disable', 'unified_exec')
         Instructions  = '.codex/AGENTS.md'
         Skills        = '.agents/skills'
+        PromptOption  = ''
         Happier       = 'codex'
     }
     copilot  = @{
@@ -46,6 +50,7 @@
         DenyShellArgs = @('--deny-tool', 'shell')
         Instructions  = '.copilot/copilot-instructions.md'
         Skills        = '.agents/skills'
+        PromptOption  = '-i'
     }
     grok     = @{
         Name          = 'Grok Build'
@@ -55,6 +60,7 @@
         DenyShellArgs = @('--disallowed-tools', 'Bash')
         Instructions  = '.grok/AGENTS.md'
         Skills        = '.agents/skills'
+        PromptOption  = ''
     }
     qwen     = @{
         Name          = 'Qwen Code'
@@ -64,6 +70,7 @@
         DenyShellArgs = @('--exclude-tools', 'run_shell_command')
         Instructions  = '.qwen/QWEN.md'
         Skills        = '.qwen/skills'
+        PromptOption  = '-i'
     }
     opencode = @{
         Name         = 'opencode'
@@ -73,6 +80,7 @@
         DenyShell    = 'OpencodeBashDeny'
         Instructions = '.config/opencode/AGENTS.md'
         Skills       = '.agents/skills'
+        PromptOption  = '--prompt'
         Happier      = 'opencode'
     }
 }
