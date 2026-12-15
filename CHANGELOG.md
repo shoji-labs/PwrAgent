@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](../../compare/v0.3.0...v0.4.0) (2026-12-15)
+
+
+### Features
+
+* open the attached terminal in the right half of the same window ([#3](../../issues/3)) ([e65027b](../../commit/e65027bb31fe968c0ab59ac6368a214b70a0706c))
+
 ## [0.3.0](../../compare/v0.2.0...v0.3.0) (2026-12-15)
 
 
