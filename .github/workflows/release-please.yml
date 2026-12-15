@@ -1,0 +1,64 @@
+name: release-please
+
+on:
+  push:
+    branches:
+      - main
+  # The merge step below re-dispatches this workflow: a merge made with
+  # GITHUB_TOKEN raises no push event, so without it the release would not be
+  # tagged until the next unrelated push to main.
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - uses: actions/checkout@v4
+        if: ${{ steps.release.outputs.releases_created != 'true' }}
+
+      - name: Strip repo URLs from CHANGELOG in release PR branch
+        if: ${{ steps.release.outputs.releases_created != 'true' }}
+        run: |
+          BRANCH="release-please--branches--main--components--PwrAgent"
+          git fetch origin "$BRANCH" 2>/dev/null || exit 0
+          git checkout "$BRANCH"
+          sed -i 's|https://github\.com/[^/]*/[^/()[:space:]]*/|../../|g' CHANGELOG.md
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add CHANGELOG.md
+          git diff --staged --quiet || git commit -m "chore: strip repo URLs from CHANGELOG"
+          git push origin "$BRANCH"
+
+      # GitHub's native auto-merge needs branch protection, which this private
+      # repo cannot have on its plan, so the release PR is merged here. It runs
+      # after the CHANGELOG strip so the merged PR carries that commit.
+      # The PR is found by its branch rather than from the action's 'pr' output:
+      # that output is empty when an already-open release PR is left as is, and
+      # a fromJSON over it in env fails the step even when 'if' is false.
+      - name: Merge the release PR and cut the release
+        if: ${{ steps.release.outputs.releases_created != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="release-please--branches--main--components--PwrAgent"
+          PR_NUMBER=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          [ -n "$PR_NUMBER" ] || exit 0
+          gh pr merge "$PR_NUMBER" --squash
+          gh workflow run release-please.yml --ref main
+
+# PowerShell Gallery publishing is deliberately absent. The module is consumed
+# as a git submodule of the PowerShell profile repo, not from the Gallery, so a
+# publish step only added a way for a release to fail. Re-enabling means
+# restoring a 'publish' job gated on releases_created; the PSGALLERY_API_KEY
+# secret is still in place for that.
