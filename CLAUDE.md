@@ -18,7 +18,7 @@ is not for.
 ## Keep work out of this file
 
 See the personal/work rule in the parent `CLAUDE.md`. Use a personal module
-(PwrDev, PwrHass, PwrPrusa, PwrSearch) or a neutral placeholder in examples.
+(PwrBuild, PwrHass, PwrPrusa, PwrSearch) or a neutral placeholder in examples.
 
 ---
 *Last garbage-collected: 2026-10-18*

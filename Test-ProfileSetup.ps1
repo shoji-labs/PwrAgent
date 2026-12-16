@@ -15,7 +15,7 @@ function Test-ProfileSetup {
     Write-Host "in any PowerShell terminal, from any repo, without manual imports each time:" -ForegroundColor White
     Write-Host ""
     Write-Host "  Import-Module PwrAgent   # provides Invoke-Claude / claude" -ForegroundColor Cyan
-    Write-Host "  Import-Module PwrDev      # provides build, dpb, and other dev tools" -ForegroundColor Cyan
+    Write-Host "  Import-Module PwrBuild      # provides build, dpb, and other dev tools" -ForegroundColor Cyan
     Write-Host ""
     Write-Host "Profile path: $PROFILE" -ForegroundColor Gray
     Write-Host ""
@@ -29,9 +29,9 @@ function Test-ProfileSetup {
             }
             Add-Content -Path $PROFILE -Value @"
 
-# PwrAgent + PwrDev — enable the claude command from any terminal and repo
+# PwrAgent + PwrBuild — enable the claude command from any terminal and repo
 Import-Module PwrAgent
-Import-Module PwrDev
+Import-Module PwrBuild
 "@
             Write-Host ""
             Write-Host "Profile updated: $PROFILE" -ForegroundColor Green
@@ -44,9 +44,9 @@ Import-Module PwrDev
             Write-Host "  New-Item -ItemType Directory -Path (Split-Path `$PROFILE -Parent) -Force | Out-Null" -ForegroundColor Cyan
             Write-Host "  Add-Content -Path `$PROFILE -Value @'" -ForegroundColor Cyan
             Write-Host ""
-            Write-Host "  # PwrAgent + PwrDev — enable the claude command from any terminal and repo" -ForegroundColor Cyan
+            Write-Host "  # PwrAgent + PwrBuild — enable the claude command from any terminal and repo" -ForegroundColor Cyan
             Write-Host "  Import-Module PwrAgent" -ForegroundColor Cyan
-            Write-Host "  Import-Module PwrDev" -ForegroundColor Cyan
+            Write-Host "  Import-Module PwrBuild" -ForegroundColor Cyan
             Write-Host "  '@" -ForegroundColor Cyan
             Write-Host ""
             Write-Host "Then run '. `$PROFILE' or restart your terminal to apply." -ForegroundColor Gray

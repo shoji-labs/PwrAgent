@@ -187,7 +187,7 @@ Because a small window is easy to fill, `-Local` also caps a single MCP result a
 
 ## Dependencies
 
-- **PwrDev** — provides build tooling referenced by the bundled directives and skills.
+- **PwrBuild** — provides build tooling referenced by the bundled directives and skills.
 
 ## See Also
 
