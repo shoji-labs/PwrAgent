@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/shoji-labs/PwrAgent/compare/v0.6.0...v0.6.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* depend on PwrBuild, PwrDev's new name ([#9](https://github.com/shoji-labs/PwrAgent/issues/9)) ([b907a08](https://github.com/shoji-labs/PwrAgent/commit/b907a082f31034d6173b4efd9e1ef5fa40037e6d))
+
 ## [0.6.0](../../compare/v0.5.0...v0.6.0) (2026-12-15)
 
 
