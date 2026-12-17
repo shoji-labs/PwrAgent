@@ -37,6 +37,10 @@ param(
   # Host claude in Happier (happier claude ...), so the session can be continued
   # from the Happier app. A profile turns it on with "happier": true.
   [switch]$Happier,
+  # Start claude inside a new tmux session (wmux on Windows) and attach to it, so
+  # the session survives the terminal closing and can be split or reattached.
+  # Ignored when the shell is already inside tmux. Only for an interactive session.
+  [switch]$Tmux,
   # Piped text is forwarded to claude's own stdin, so
   # `Get-Content prompt.txt -Raw | claude --print` works. Without a
   # pipeline-bound parameter the binder rejects the pipeline outright, because
@@ -67,6 +71,46 @@ begin {
   # 'return' here leaves begin{} only, so end{} checks the same flag.
   $script:listOnly = [bool]$ListProfiles
   if ($script:listOnly) { Show-ClaudeProfile -Agent claude; return }
+
+  # -Tmux: hand the whole launch to a new tmux session and attach to it. The
+  # pane runs this script again with the same parameters, so every setup step,
+  # the environment delta and the working directory are computed there, inside
+  # the session; tmux's server environment, not this shell's, is what a pane
+  # inherits. 'return' leaves begin{} only, so end{} checks the same flag.
+  $script:handedToTmux = $false
+  if ($Tmux -and $env:TMUX) {
+    Write-Verbose '-Tmux: already inside tmux; launching in this pane.'
+  } elseif ($Tmux) {
+    $tmuxPath = Get-Command tmux -CommandType Application -ErrorAction Ignore | Select-Object -First 1 -ExpandProperty Source
+    if (-not $tmuxPath) { throw 'tmux is not installed (wmux provides tmux.exe on Windows). Run: Install-Agent -Companions' }
+    if ($MyInvocation.ExpectingInput -or [Console]::IsOutputRedirected) {
+      throw '-Tmux needs an interactive session at a console, with no piped input.'
+    }
+    $relaunchParameters = @{}
+    foreach ($entry in $PSBoundParameters.GetEnumerator()) {
+      if ($entry.Key -in 'Tmux', 'InputObject', 'ClaudeArgs') { continue }
+      # A switch is stored as a bool: a deserialised SwitchParameter does not bind.
+      $relaunchParameters[$entry.Key] = if ($entry.Value -is [switch]) { $entry.Value.IsPresent } else { $entry.Value }
+    }
+    $relaunchFile = Join-Path ([IO.Path]::GetTempPath()) "pwragent-tmux-$([guid]::NewGuid().ToString('n')).clixml"
+    @{ Parameters = $relaunchParameters; ClaudeArgs = @($ClaudeArgs) } | Export-Clixml -LiteralPath $relaunchFile
+    $relaunchScript = [IO.Path]::ChangeExtension($relaunchFile, '.ps1')
+    # A Claude started from another Claude's shell inherits
+    # CLAUDE_CODE_CHILD_SESSION and silently stops saving its transcript.
+    Set-Content -LiteralPath $relaunchScript -Value @(
+      "Remove-Item Env:CLAUDE_CODE_CHILD_SESSION -ErrorAction Ignore"
+      "`$relaunch = Import-Clixml -LiteralPath '$relaunchFile'"
+      "Remove-Item -LiteralPath '$relaunchFile', '$relaunchScript' -ErrorAction Ignore"
+      "`$relaunchParameters = `$relaunch.Parameters"
+      "`$relaunchArgs = @(`$relaunch.ClaudeArgs)"
+      "& '$($MyInvocation.MyCommand.Path)' @relaunchParameters @relaunchArgs"
+    )
+    Write-Verbose "-Tmux: starting a tmux session that runs $relaunchScript"
+    # -NoExit leaves the pane at a prompt when claude exits, like any shell pane.
+    & $tmuxPath new-session -c $PWD.ProviderPath pwsh -NoLogo -NoExit -File $relaunchScript
+    $script:handedToTmux = $true
+    return
+  }
 
   Test-CorePowerShell -ScriptPath $MyInvocation.MyCommand.Path `
       -BoundParameters $PSBoundParameters -RemainingArgs $ClaudeArgs `
@@ -224,7 +268,7 @@ process {
 }
 
 end {
-  if ($script:listOnly) { return }
+  if ($script:listOnly -or $script:handedToTmux) { return }
 
   # Welcome banner
   # Get-Module returns nothing when this script is launched by path rather than

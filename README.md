@@ -29,6 +29,8 @@ into its user-level instructions file.
   `Modules` directory on `PSModulePath`. A profile's `"agent"` field names the agent it is for;
   without one it is a Claude Code profile. `codex -P <name>` applies one; `-ListProfiles` lists them.
 - `-AttachTerminal` opens the attached terminal as a tmux window when the shell runs inside tmux.
+- `claude -Tmux` starts Claude Code in a new tmux session (wmux on Windows) and attaches to it, so
+  the session survives the terminal closing and its panes can be split. Inside tmux it launches in place.
 
 ## Installation
 
