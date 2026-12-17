@@ -21,7 +21,29 @@ from 7.9K to 4.4K chars, to bash's level.
   -Width 250` around every call, and not `Receive-Job` after `Wait`: the job's
   output is already in `${<Name>Results}`; print that, or slice it. Each
   wrapper is resent with every call and stays in the context.
-- **Park output as lines:** `$log = npm test 2>&1`. No `Out-String`; it joins
+- **Wait in a job, not in a call:** a poll (CI, NuGet, a server) is
+  `Exec background=true`, never a `Start-Sleep` loop in a foreground call;
+  it holds the session, and every later call comes back BUSY. Never retry a
+  BUSY call in a loop either: wait for the job, or `Reset`.
+- **Return the answer, not the file:** never return a whole file, a
+  `.text()` or a long Read into the context; return the grep hit or the slice.
+  To look across many items, list their headings first, then open the one
+  needed.
+- **Edit, don't resend:** after a file is written, change it with an
+  anchored edit; never send its whole body again.
+- **Park once, slice many:** text needed again is kept in a variable (in
+  pwsh, or in `globalThis` from a REPL) and sliced; never read or printed
+  twice. Paths and helpers used often are defined once, not in every call.
+- **No scratch-file round trips:** use what `Exec` returns; do not write it to
+  a file and read the file back.
+- **Batch the small ones:** keys go in one `send-keys -l` with the whole
+  string, not one call per character; one-liners that do not depend on each
+  other go in one call; no empty calls, no `Poll` when nothing runs.
+- **One call per failure:** park the log once (`$log = gh run view ...
+  --log-failed`), then one `Select-String 'panicked|FAILED' -Context 0,30`.
+  Never fetch it again, and never through a variable a `& { }` scope dropped.
+- **Find, don't page:** to find a few lines in a file,
+  `Select-String 'name' -Context 2,10`, not a 60 to 100 line slice.- **Park output as lines:** `$log = npm test 2>&1`. No `Out-String`; it joins
   the lines into one string that every later call must re-split.
 - **Search and parse with `Select-String`:**
   a summary: print the matching lines, `$log | Select-String '^\s+\d+ (passing|failing|pending)'`
