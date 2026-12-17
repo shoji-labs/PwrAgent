@@ -13,7 +13,14 @@ from 7.9K to 4.4K chars, to bash's level.
   Never `cmd /c` (Windows only).
 - **Location once:** the session keeps its location between calls. Set it in
   the first call if it is not already the project, then use relative paths;
-  never repeat `Set-Location` or the path.
+  never repeat `Set-Location` or the path. Set it again only when the work
+  moves to another repo, and once there, not in every call. A one-off command
+  elsewhere takes the path instead (`git -C ..\other status`,
+  `gh pr checks 68 -R owner/repo`).
+- **No wrappers:** send the command bare. Not `& { ... } *>&1 | Out-String
+  -Width 250` around every call, and not `Receive-Job` after `Wait`: the job's
+  output is already in `${<Name>Results}`; print that, or slice it. Each
+  wrapper is resent with every call and stays in the context.
 - **Park output as lines:** `$log = npm test 2>&1`. No `Out-String`; it joins
   the lines into one string that every later call must re-split.
 - **Search and parse with `Select-String`:**
