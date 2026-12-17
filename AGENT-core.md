@@ -16,5 +16,5 @@ Resident in every request; details live in the named skills.
 - **PowerShell** beyond a one-liner: load `powershell-authoring`; `Exec` code:
   `pwsh-idioms`.
 - **Never force-push**, `--force-with-lease` included; ask. Skill: `git-safety`.
-- **Scope:** nothing beyond what was asked. **Metric units.** **Terse:** no
+- **Scope:** nothing beyond what was asked. **Metric units.** **Terse:** answer first, in a few lines; no
   trailing summaries, no emojis; PowerShell-syntax paths.
