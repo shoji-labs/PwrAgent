@@ -1,11 +1,11 @@
 # Changelog
 
-## [0.7.0](https://github.com/shoji-labs/PwrAgent/compare/v0.6.1...v0.7.0) (2026-12-17)
+## [0.7.0](../../compare/v0.6.1...v0.7.0) (2026-12-17)
 
 
 ### Features
 
-* add -Tmux to start claude in a new tmux session ([aec43fb](https://github.com/shoji-labs/PwrAgent/commit/aec43fb46f3bdfd3148cf468641a435c79c5f021))
+* add -Tmux to start claude in a new tmux session ([aec43fb](../../commit/aec43fb46f3bdfd3148cf468641a435c79c5f021))
 
 ## [0.6.1](../../compare/v0.6.0...v0.6.1) (2026-12-16)
 
