@@ -105,10 +105,19 @@ function Sync-ClaudeSkills {
     foreach ($modulePath in ($env:PSModulePath -split [System.IO.Path]::PathSeparator)) {
         if ([string]::IsNullOrWhiteSpace($modulePath) -or -not (Test-Path -LiteralPath $modulePath)) { continue }
 
-        # Per-module skills: <repo>/Modules/<Name>/skills/<skill>/SKILL.md
+        # Per-module skills: <Name>/skills/<skill>/SKILL.md, or <Name>/<version>/skills/... for a Gallery install
         foreach ($modDir in (Get-ChildItem -LiteralPath $modulePath -Directory -ErrorAction SilentlyContinue)) {
             if (-not $seenModuleDirs.Add($modDir.FullName)) { continue }
-            Add-SkillsFromRoot -SkillsDir (Join-Path $modDir.FullName 'skills') -Owner $modDir.Name
+            $skillsDir = Join-Path $modDir.FullName 'skills'
+            if (-not (Test-Path -LiteralPath $skillsDir)) {
+                # A Gallery install keeps each version in a folder of its own: use the newest.
+                $newest = Get-ChildItem -LiteralPath $modDir.FullName -Directory -ErrorAction SilentlyContinue |
+                    Where-Object { $_.Name -as [version] } |
+                    Sort-Object { [version]$_.Name } -Descending |
+                    Select-Object -First 1
+                if ($newest) { $skillsDir = Join-Path $newest.FullName 'skills' }
+            }
+            Add-SkillsFromRoot -SkillsDir $skillsDir -Owner $modDir.Name
         }
 
         # Repo-level skills: the directives repo that OWNS a Modules directory
