@@ -1,11 +1,11 @@
 # Changelog
 
-## [0.8.0](https://github.com/shoji-labs/PwrAgent/compare/v0.7.0...v0.8.0) (2026-12-18)
+## [0.8.0](../../compare/v0.7.0...v0.8.0) (2026-12-18)
 
 
 ### Features
 
-* link Claude Code skills from modules installed from the Gallery ([#13](https://github.com/shoji-labs/PwrAgent/issues/13)) ([3323527](https://github.com/shoji-labs/PwrAgent/commit/3323527c777ce3c20b94beafa9c94d9ce9e50ee4))
+* link Claude Code skills from modules installed from the Gallery ([#13](../../issues/13)) ([3323527](../../commit/3323527c777ce3c20b94beafa9c94d9ce9e50ee4))
 
 ## [0.7.0](../../compare/v0.6.1...v0.7.0) (2026-12-17)
 
