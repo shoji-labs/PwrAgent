@@ -50,8 +50,11 @@ function Sync-ClaudeSkills {
     .EXAMPLE
     Sync-ClaudeSkills -WhatIf
     Show which skills would be linked without touching the filesystem.
+
+    .LINK
+    https://shoji-labs.github.io/docs/pwragent/sync-claudeskills
     #>
-    [CmdletBinding(SupportsShouldProcess)]
+    [CmdletBinding(SupportsShouldProcess, HelpUri = 'https://shoji-labs.github.io/docs/pwragent/sync-claudeskills')]
     param(
         [string]$HomeDir = [System.Environment]::GetFolderPath('UserProfile'),
         [string]$SkillsRoot,

@@ -65,8 +65,11 @@ function Import-Context {
     .OUTPUTS
         pscustomobject with Path, Imported, Mode, TotalNow, VariablesLoaded,
         VariablesRestored, Skipped.
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/import-context
     #>
-    [CmdletBinding(DefaultParameterSetName = 'Latest')]
+    [CmdletBinding(DefaultParameterSetName = 'Latest', HelpUri = 'https://shoji-labs.github.io/docs/pwragent/import-context')]
     param(
         [Parameter(Mandatory, ParameterSetName = 'Path', Position = 0)]
         [string]$Path,

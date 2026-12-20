@@ -17,8 +17,11 @@ function Get-ClaudePwshSession {
     .OUTPUTS
         PwrAgent.PwshSession: Name, Project, Started, Id (the server's process id), SessionId, ComputerName,
         AttachId (set when the session was started by 'claude -AttachTerminal').
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/get-claudepwshsession
     #>
-    [CmdletBinding()]
+    [CmdletBinding(HelpUri = 'https://shoji-labs.github.io/docs/pwragent/get-claudepwshsession')]
     [OutputType('PwrAgent.PwshSession')]
     param([Parameter(Position = 0)][SupportsWildcards()][string]$Name = '*')
 

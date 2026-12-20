@@ -28,8 +28,11 @@ function Show-Context {
 
     .EXAMPLE
         $global:PwrAgentContext[(Show-Context -Last 5 | Where-Object OutputType -eq 'String')[0].Index].Output
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/show-context
     #>
-    [CmdletBinding()]
+    [CmdletBinding(HelpUri = 'https://shoji-labs.github.io/docs/pwragent/show-context')]
     param(
         # A [switch] parameter here collides with how the MCP wrapper pipes the
         # function's output through Out-String; the binder reports it as an

@@ -18,8 +18,11 @@ function Test-IsModuleUpToDate {
     .OUTPUTS
         PSCustomObject with Name, InstalledVersion, LatestVersion, IsUpToDate.
         Nothing is output if the repository is unreachable or the module is not in the feed.
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/test-ismoduleuptodate
     #>
-    [CmdletBinding()]
+    [CmdletBinding(HelpUri = 'https://shoji-labs.github.io/docs/pwragent/test-ismoduleuptodate')]
     param(
         [Parameter(ValueFromPipeline)]
         [System.Management.Automation.PSModuleInfo[]]$Module

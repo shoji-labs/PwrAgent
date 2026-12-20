@@ -2,6 +2,8 @@
 
 PowerShell-optimized launcher for [Claude Code](https://claude.ai/code).
 
+**Documentation:** [shoji-labs.github.io/docs/pwragent](https://shoji-labs.github.io/docs/pwragent/). `Get-Help <command> -Online` opens a command's page.
+
 PwrAgent makes Claude Code feel native to PowerShell users: it enables the PowerShell tool automatically, keeps a persistent `pwsh` session available as an MCP server, and links the skills every installed PowerShell module ships, so Claude knows your commands, conventions, and gotchas while paying only for the ones a task needs.
 
 
