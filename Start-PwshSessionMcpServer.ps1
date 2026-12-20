@@ -66,7 +66,7 @@ function Receive-AttachRequest {
 }
 
 function Start-PwshSessionMcpServer {
-    [CmdletBinding()]
+    [CmdletBinding(HelpUri = 'https://shoji-labs.github.io/docs/pwragent/start-pwshsessionmcpserver')]
     param(
         [switch]$NoProfile,
         [string]$ProfilePath,

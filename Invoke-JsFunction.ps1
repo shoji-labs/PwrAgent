@@ -8,8 +8,11 @@ function Invoke-JsFunction {
         result cross as JSON copies.
     .EXAMPLE
         Invoke-JsFunction add 2, 3
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/invoke-jsfunction
     #>
-    [CmdletBinding()]
+    [CmdletBinding(HelpUri = 'https://shoji-labs.github.io/docs/pwragent/invoke-jsfunction')]
     param(
         [Parameter(Mandatory, Position = 0)]
         [string] $Name,

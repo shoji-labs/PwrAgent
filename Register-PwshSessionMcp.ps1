@@ -41,8 +41,11 @@ function Register-PwshSessionMcp {
         Re-register even when the stored entry already points at this module.
     .EXAMPLE
         Register-PwshSessionMcp -ComputerName dev02_ui   # tools appear as mcp__Pwsh_dev02_ui__Exec
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/register-pwshsessionmcp
     #>
-    [CmdletBinding(SupportsShouldProcess)]
+    [CmdletBinding(SupportsShouldProcess, HelpUri = 'https://shoji-labs.github.io/docs/pwragent/register-pwshsessionmcp')]
     param(
         [string]$HomeDir = [System.Environment]::GetFolderPath('UserProfile'),
         [string]$ConfigDir = $env:CLAUDE_CONFIG_DIR,

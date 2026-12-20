@@ -19,8 +19,11 @@ function Enable-ClaudeMemoryRedirect {
     .PARAMETER Force
     Passes -Force to Copy-Item during migration so conflicting files at the target are overwritten.
     Without this switch, Copy-Item fails on any destination collision and the migration aborts.
+
+    .LINK
+    https://shoji-labs.github.io/docs/pwragent/enable-claudememoryredirect
     #>
-    [CmdletBinding()]
+    [CmdletBinding(HelpUri = 'https://shoji-labs.github.io/docs/pwragent/enable-claudememoryredirect')]
     param(
         [Parameter(Mandatory)][string]$HomeDir,
         [switch]$Force

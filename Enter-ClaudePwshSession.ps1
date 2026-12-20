@@ -119,8 +119,11 @@ function Enter-ClaudePwshSession {
         Enter-ClaudePwshSession
     .EXAMPLE
         Enter-ClaudePwshSession *remoting*
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/enter-claudepwshsession
     #>
-    [CmdletBinding(DefaultParameterSetName = 'Name')]
+    [CmdletBinding(DefaultParameterSetName = 'Name', HelpUri = 'https://shoji-labs.github.io/docs/pwragent/enter-claudepwshsession')]
     param(
         [Parameter(Position = 0, ParameterSetName = 'Name')][SupportsWildcards()][string]$Name = '*',
         [Parameter(Mandatory, ParameterSetName = 'Id')][int]$Id,

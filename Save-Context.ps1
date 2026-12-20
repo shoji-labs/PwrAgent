@@ -60,8 +60,11 @@ function Save-Context {
     .OUTPUTS
         pscustomobject with Path (FileInfo), Entries, VariablesSaved,
         VariablesSkipped and Manifest.
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/save-context
     #>
-    [CmdletBinding()]
+    [CmdletBinding(HelpUri = 'https://shoji-labs.github.io/docs/pwragent/save-context')]
     param(
         [string]$Path,
         [int]$Depth = 4,

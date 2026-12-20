@@ -45,8 +45,11 @@ function Get-Agent {
         Lists the console agents PwrAgent can launch, and where each is installed.
     .EXAMPLE
         Get-Agent | Where-Object -Not Installed
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/get-agent
     #>
-    [CmdletBinding()]
+    [CmdletBinding(HelpUri = 'https://shoji-labs.github.io/docs/pwragent/get-agent')]
     param([string]$Name)
 
     foreach ($agent in Get-AgentDefinition -Name $Name) {
@@ -80,8 +83,11 @@ function Install-Agent {
         Install-Agent
     .EXAMPLE
         Install-Agent -Name codex, copilot
+
+    .LINK
+        https://shoji-labs.github.io/docs/pwragent/install-agent
     #>
-    [CmdletBinding(SupportsShouldProcess)]
+    [CmdletBinding(SupportsShouldProcess, HelpUri = 'https://shoji-labs.github.io/docs/pwragent/install-agent')]
     param(
         [string[]]$Name,
         [switch]$Force,
