@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](../../compare/v0.8.0...v0.8.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* open each command's docs page from Get-Help -Online ([#17](../../issues/17)) ([d372577](../../commit/d372577518bf7452045d955ce4b5e058b5b9ca89))
+
 ## [0.8.0](../../compare/v0.7.0...v0.8.0) (2026-12-18)
 
 
